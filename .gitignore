@@ -1,4 +1,6 @@
 .pio/
+build/
+sdkconfig
 test/host/test_host
 test/host/test_crypto
 test/host/test_x25519
