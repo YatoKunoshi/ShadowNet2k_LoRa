@@ -3,9 +3,10 @@ CXXFLAGS ?= -std=c++17 -O1 -Wall -Wextra -Werror -I../../lib/proto_codec/src -I.
 MESH_SRC = ../../lib/proto_codec/src/proto_codec.cpp $(wildcard ../../lib/mesh_core/src/*.cpp)
 CRYPTO_SRC = ../../lib/crypto/src/chacha20poly1305.cpp
 
-run: test_host test_crypto
+run: test_host test_crypto test_tx_policy
 	./test_host
 	./test_crypto
+	./test_tx_policy
 
 test_host: test_main.cpp $(MESH_SRC)
 	$(CXX) $(CXXFLAGS) -o $@ test_main.cpp $(MESH_SRC)
@@ -13,6 +14,11 @@ test_host: test_main.cpp $(MESH_SRC)
 test_crypto: test_crypto.cpp $(CRYPTO_SRC)
 	$(CXX) $(CXXFLAGS) -o $@ test_crypto.cpp $(CRYPTO_SRC)
 
+TX_SRC = ../../lib/mesh_core/src/tx_policy.cpp ../../lib/mesh_core/src/toa_budget.cpp
+
+test_tx_policy: test_tx_policy.cpp $(TX_SRC)
+	$(CXX) $(CXXFLAGS) -o $@ test_tx_policy.cpp $(TX_SRC)
+
 clean:
-	rm -f test_host test_crypto
+	rm -f test_host test_crypto test_tx_policy
 .PHONY: run clean
