@@ -1,1 +1,0 @@
-{ "name": "hal_spi_bus", "version": "0.1.0", "description": "Mutex-protected shared SPI bus (SX1262 + W5500)" }
