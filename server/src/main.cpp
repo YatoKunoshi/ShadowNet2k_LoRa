@@ -19,6 +19,7 @@
 #include <string>
 #include "http_status.h"
 #include "ingest.h"
+#include "web.h"
 
 using namespace sn;
 using namespace sn::server;
@@ -54,7 +55,9 @@ static void serve_http(int cfd, Ingest& ingest) {
     if (!eol) eol = strchr(buf, '\n');
     line.assign(buf, eol ? size_t(eol - buf) : size_t(n));
   }
-  const std::string body = http_response(line, ingest.status_json(now_s()));
+  const uint32_t t = now_s();
+  const Site site{ingest.status_json(t), rss_feed(ingest.feed(), t), status_html(ingest, t)};
+  const std::string body = http_response(line, site);
   size_t off = 0;
   while (off < body.size()) {
     ssize_t w = send(cfd, body.data() + off, body.size() - off, MSG_NOSIGNAL);

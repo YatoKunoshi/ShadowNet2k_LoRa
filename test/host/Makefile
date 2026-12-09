@@ -38,12 +38,12 @@ SX_SRC = ../../firmware/components/sx1262/sx1262.cpp
 test_sx1262: test_sx1262.cpp $(SX_SRC)
 	$(CXX) $(CXXFLAGS) -I../../firmware/components/sx1262/include -o $@ test_sx1262.cpp $(SX_SRC)
 
-SERVER_SRC = ../../server/src/ingest.cpp ../../server/src/http_status.cpp $(SECURE_SRC)
+SERVER_SRC = ../../server/src/ingest.cpp ../../server/src/http_status.cpp ../../server/src/web.cpp $(SECURE_SRC)
 
 test_server: test_server.cpp $(SERVER_SRC)
 	$(CXX) $(CXXFLAGS) -I../../server/src -o $@ test_server.cpp $(SERVER_SRC)
 
-SN_SERVER_SRC = ../../server/src/main.cpp ../../server/src/http_status.cpp ../../server/src/ingest.cpp $(SECURE_SRC)
+SN_SERVER_SRC = ../../server/src/main.cpp ../../server/src/http_status.cpp ../../server/src/ingest.cpp ../../server/src/web.cpp $(SECURE_SRC)
 
 sn_server: ../../server/src/main.cpp $(SN_SERVER_SRC)
 	$(CXX) $(CXXFLAGS) -I../../server/src -o $@ $(SN_SERVER_SRC)

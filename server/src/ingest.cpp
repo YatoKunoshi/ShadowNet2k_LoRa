@@ -43,7 +43,11 @@ IngestResult Ingest::handle(const uint8_t* data, size_t len, uint32_t now_s) {
     c.clients = b.clients;
     c.last_seen_s = now_s;
     ++c.frames;
-  } else if (f.h.type != MSG_DATA && f.h.type != MSG_HEARTBEAT) {
+  } else if (f.h.type == MSG_DATA) {
+    feed_.push_back(FeedItem{
+        std::string(reinterpret_cast<const char*>(f.payload), f.h.payload_len), now_s, f.h.src_node});
+    if (feed_.size() > kFeedMax) feed_.pop_front();
+  } else if (f.h.type != MSG_HEARTBEAT) {
     ++rejected_;
     return {Verdict::UNSUPPORTED, base_hdr.type, base_hdr.src_node};
   }
@@ -71,15 +75,9 @@ std::string Ingest::status_json(uint32_t now_s) const {
   return out;
 }
 
-}  // namespace server
-}  // namespace sn
-
-namespace sn {
-namespace server {
 bool parse_hex_key(const char* hex, uint8_t out[32]) {
   if (!hex) return false;
-  size_t n = strlen(hex);
-  if (n != 64) return false;
+  if (strlen(hex) != 64) return false;
   for (size_t i = 0; i < 32; ++i) {
     int v = 0;
     for (int k = 0; k < 2; ++k) {
@@ -95,5 +93,6 @@ bool parse_hex_key(const char* hex, uint8_t out[32]) {
   }
   return true;
 }
+
 }  // namespace server
 }  // namespace sn
