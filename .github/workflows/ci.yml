@@ -13,10 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        env: [fw-cell, fw-client]
+        app: [cell, client]
+    container:
+      image: espressif/idf:release-v5.5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - run: pip install platformio
-      - run: pio run -e ${{ matrix.env }}
+      - name: Build fw-${{ matrix.app }} (ESP-IDF v5.5.x, ESP32-S3)
+        run: |
+          . $IDF_PATH/export.sh
+          cd firmware/${{ matrix.app }}
+          idf.py set-target esp32s3
+          idf.py build
