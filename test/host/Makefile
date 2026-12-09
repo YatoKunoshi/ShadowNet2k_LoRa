@@ -5,13 +5,14 @@ MESH_SRC = ../../lib/proto_codec/src/proto_codec.cpp $(wildcard ../../lib/mesh_c
 TX_SRC = ../../lib/mesh_core/src/tx_policy.cpp ../../lib/mesh_core/src/toa_budget.cpp
 SECURE_SRC = ../../lib/mesh_core/src/secure_payload.cpp ../../lib/proto_codec/src/proto_codec.cpp $(CRYPTO_SRC)
 
-run: test_host test_crypto test_x25519 test_tx_policy test_secure test_server
+run: test_host test_crypto test_x25519 test_tx_policy test_secure test_server test_sx1262
 	./test_host
 	./test_crypto
 	./test_x25519
 	./test_tx_policy
 	./test_secure
 	./test_server
+	./test_sx1262
 
 test_host: test_main.cpp $(MESH_SRC)
 	$(CXX) $(CXXFLAGS) -o $@ test_main.cpp $(MESH_SRC)
@@ -33,6 +34,10 @@ SERVER_SRC = ../../server/src/ingest.cpp $(SECURE_SRC)
 test_server: test_server.cpp $(SERVER_SRC)
 	$(CXX) $(CXXFLAGS) -I../../server/src -o $@ test_server.cpp $(SERVER_SRC)
 
+SX_SRC = ../../firmware/components/sx1262/sx1262.cpp
+test_sx1262: test_sx1262.cpp $(SX_SRC)
+	$(CXX) $(CXXFLAGS) -I../../firmware/components/sx1262/include -o $@ test_sx1262.cpp $(SX_SRC)
+
 clean:
-	rm -f test_host test_crypto test_x25519 test_tx_policy test_secure test_server
+	rm -f test_host test_crypto test_x25519 test_tx_policy test_secure test_server test_sx1262
 .PHONY: run clean

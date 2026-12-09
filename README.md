@@ -1,5 +1,18 @@
 # ShadowNet2k_LoRa
 
+Hybridní mesh síť na Seeed XIAO ESP32-S3 (`fw-cell`, `fw-client`) se společným protokolem a serverovou službou.
+Zadání: `docs/ZADANI.md`. Protokol: `docs/PROTOCOL.md`. Postup: `docs/PROCESS.md`.
+
+## Build
+
+* Testy jádra (host): `make -C test/host run`
+* Firmware (ESP-IDF v5.5.x, nativně):
+  ```bash
+  . $IDF_PATH/export.sh
+  cd firmware/cell   && idf.py set-target esp32s3 && idf.py build
+  cd firmware/client && idf.py set-target esp32s3 && idf.py build
+  ```
+
 Hybridní mesh síť pro **Seeed Studio XIAO ESP32-S3** se dvěma firmwary a společným protokolem:
 
 | Firmware | Role | Rádia |
