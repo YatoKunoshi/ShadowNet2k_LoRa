@@ -1,13 +1,18 @@
 CXX ?= g++
-CXXFLAGS ?= -std=c++17 -O1 -Wall -Wextra -Werror -I../../lib/proto_codec/src -I../../lib/mesh_core/src
-SRC = test_main.cpp ../../lib/proto_codec/src/proto_codec.cpp $(wildcard ../../lib/mesh_core/src/*.cpp)
+CXXFLAGS ?= -std=c++17 -O1 -Wall -Wextra -Werror -I../../lib/proto_codec/src -I../../lib/mesh_core/src -I../../lib/crypto/src
+MESH_SRC = ../../lib/proto_codec/src/proto_codec.cpp $(wildcard ../../lib/mesh_core/src/*.cpp)
+CRYPTO_SRC = ../../lib/crypto/src/chacha20poly1305.cpp
 
-run: test_host
+run: test_host test_crypto
 	./test_host
+	./test_crypto
 
-test_host: $(SRC) $(wildcard ../../lib/*/src/*.h)
-	$(CXX) $(CXXFLAGS) -o $@ $(SRC)
+test_host: test_main.cpp $(MESH_SRC)
+	$(CXX) $(CXXFLAGS) -o $@ test_main.cpp $(MESH_SRC)
+
+test_crypto: test_crypto.cpp $(CRYPTO_SRC)
+	$(CXX) $(CXXFLAGS) -o $@ test_crypto.cpp $(CRYPTO_SRC)
 
 clean:
-	rm -f test_host
+	rm -f test_host test_crypto
 .PHONY: run clean
