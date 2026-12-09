@@ -8,3 +8,4 @@ test/host/test_tx_policy
 test/host/test_secure
 test/host/test_server
 test/host/test_sx1262
+test/host/test_sim
