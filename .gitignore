@@ -3,3 +3,4 @@ test/host/test_host
 test/host/test_crypto
 test/host/test_x25519
 test/host/test_tx_policy
+test/host/test_secure
