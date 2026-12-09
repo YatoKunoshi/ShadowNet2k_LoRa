@@ -43,11 +43,26 @@ IngestResult Ingest::handle(const uint8_t* data, size_t len, uint32_t now_s) {
     c.clients = b.clients;
     c.last_seen_s = now_s;
     ++c.frames;
+  } else if (f.h.type == MSG_HEARTBEAT) {
+    HeartbeatPayload hb;
+    if (!decode_heartbeat(f.payload, f.h.payload_len, hb)) {
+      ++rejected_;
+      return {Verdict::BAD_FRAME, base_hdr.type, base_hdr.src_node};
+    }
+    CellRecord& c = cells_[hb.cell_addr];
+    c.addr = hb.cell_addr;
+    c.status = get_status(hb.cell_addr);
+    c.hops_to_ip = hb.hops_to_ip;
+    c.last_seen_s = now_s;
+    c.parent_node = hb.parent_node;
+    c.hb_seq = hb.seq;
+    ++c.heartbeats;
+    ++c.frames;
   } else if (f.h.type == MSG_DATA) {
     feed_.push_back(FeedItem{
         std::string(reinterpret_cast<const char*>(f.payload), f.h.payload_len), now_s, f.h.src_node});
     if (feed_.size() > kFeedMax) feed_.pop_front();
-  } else if (f.h.type != MSG_HEARTBEAT) {
+  } else {
     ++rejected_;
     return {Verdict::UNSUPPORTED, base_hdr.type, base_hdr.src_node};
   }
@@ -64,10 +79,10 @@ std::string Ingest::status_json(uint32_t now_s) const {
     char buf[256];
     snprintf(buf, sizeof buf,
              "%s{\"addr\":\"0x%08X\",\"status\":\"%s\",\"hops_to_ip\":%u,\"toa_pct\":%u,"
-             "\"clients\":%u,\"age_s\":%u,\"frames\":%u}",
+             "\"clients\":%u,\"age_s\":%u,\"frames\":%u,\"heartbeats\":%u}",
              first ? "" : ",", unsigned(c.addr), status_name(c.status),
              unsigned(c.hops_to_ip), unsigned(c.toa_pct), unsigned(c.clients),
-             unsigned(now_s - c.last_seen_s), unsigned(c.frames));
+             unsigned(now_s - c.last_seen_s), unsigned(c.frames), unsigned(c.heartbeats));
     out += buf;
     first = false;
   }

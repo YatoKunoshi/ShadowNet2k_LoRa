@@ -145,6 +145,33 @@ int main() {
     CHECK(http_response("GET /rss.xml HTTP/1.1", s).rfind("HTTP/1.1 200", 0) == 0);
   }
 
+  // 11) Heartbeat: stav buňky z heartbeatu, poškozená délka → BAD_FRAME
+  {
+    Ingest hi(g_key);
+    const addr_t cellB = make_addr(ST_LORA_REPEATER, 2, 3, 4, 5);
+    HeartbeatPayload hb{cellB, 2, 77, 0xD4};
+    Frame h{};
+    h.h = {MSG_HEARTBEAT, 0, 0, 6, cellB, ADDR_BROADCAST, 0xD4, 0, 0, 11, kHeartbeatLen};
+    encode_heartbeat(hb, h.payload, sizeof h.payload);
+    uint8_t hbuf[kMaxFrame];
+    size_t hn = encode_frame(h, hbuf, sizeof hbuf);
+    CHECK(hi.handle(hbuf, hn, 200).verdict == Verdict::ACCEPTED);
+    CHECK(hi.cells().count(cellB) == 1);
+    const CellRecord& rb = hi.cells().at(cellB);
+    CHECK(rb.status == ST_LORA_REPEATER);
+    CHECK(rb.hops_to_ip == 2 && rb.hb_seq == 77 && rb.parent_node == 0xD4);
+    CHECK(rb.heartbeats == 1);
+    CHECK(hi.status_json(205).find("\"heartbeats\":1") != std::string::npos);
+
+    // Heartbeat se špatnou délkou
+    Frame h2 = h;
+    h2.h.payload_len = 5;
+    h2.h.msg_id = 12;
+    uint8_t hbuf2[kMaxFrame];
+    size_t hn2 = encode_frame(h2, hbuf2, sizeof hbuf2);
+    CHECK(hi.handle(hbuf2, hn2, 201).verdict == Verdict::BAD_FRAME);
+  }
+
   printf("server: %s\n", g_fail ? "FAILED" : "all passed");
   return g_fail ? 1 : 0;
 }

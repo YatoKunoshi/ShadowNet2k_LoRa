@@ -22,6 +22,9 @@ struct CellRecord {
   uint8_t  clients = 0;
   uint32_t last_seen_s = 0;   // serverový čas posledního přijetí [s]
   uint32_t frames = 0;
+  uint32_t heartbeats = 0;    // počet přijatých heartbeatů
+  uint32_t hb_seq = 0;        // seq posledního heartbeatu
+  uint32_t parent_node = 0;   // přes koho buňka jde (z heartbeatu)
 };
 
 // Přijatá (dešifrovaná) zpráva z MSG_DATA, uložená pro RSS a mini web.
