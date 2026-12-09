@@ -73,3 +73,27 @@ std::string Ingest::status_json(uint32_t now_s) const {
 
 }  // namespace server
 }  // namespace sn
+
+namespace sn {
+namespace server {
+bool parse_hex_key(const char* hex, uint8_t out[32]) {
+  if (!hex) return false;
+  size_t n = strlen(hex);
+  if (n != 64) return false;
+  for (size_t i = 0; i < 32; ++i) {
+    int v = 0;
+    for (int k = 0; k < 2; ++k) {
+      char c = hex[2 * i + k];
+      int d;
+      if (c >= '0' && c <= '9') d = c - '0';
+      else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
+      else if (c >= 'A' && c <= 'F') d = c - 'A' + 10;
+      else return false;
+      v = (v << 4) | d;
+    }
+    out[i] = uint8_t(v);
+  }
+  return true;
+}
+}  // namespace server
+}  // namespace sn

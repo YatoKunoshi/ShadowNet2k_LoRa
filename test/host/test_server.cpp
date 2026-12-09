@@ -2,6 +2,7 @@
 // Testy příjmu na serveru: CRC, dedup, ověření šifrovaného payloadu, stav buněk.
 #include <stdio.h>
 #include <string.h>
+#include "http_status.h"
 #include "ingest.h"
 #include "secure_payload.h"
 
@@ -70,6 +71,32 @@ int main() {
   CHECK(js.find("\"accepted\":2") != std::string::npos);
   CHECK(js.find("IP_VPN") != std::string::npos);
   CHECK(js.find("\"age_s\":10") != std::string::npos);
+
+  // 8) HTTP odpovědi
+  {
+    const std::string js = "{\"ok\":1}";
+    std::string r = http_response("GET /status HTTP/1.1", js);
+    CHECK(r.rfind("HTTP/1.1 200 OK\r\n", 0) == 0);
+    CHECK(r.find("Content-Type: application/json") != std::string::npos);
+    CHECK(r.find("Content-Length: 8\r\n") != std::string::npos);
+    CHECK(r.size() >= 8 && r.compare(r.size() - 8, 8, js) == 0);
+    CHECK(http_response("GET /status?x=1 HTTP/1.1", js).rfind("HTTP/1.1 200", 0) == 0);
+    CHECK(http_response("GET / HTTP/1.1", js).rfind("HTTP/1.1 200", 0) == 0);
+    CHECK(http_response("GET /nope HTTP/1.1", js).rfind("HTTP/1.1 404", 0) == 0);
+    CHECK(http_response("POST /status HTTP/1.1", js).rfind("HTTP/1.1 405", 0) == 0);
+    CHECK(http_response("garbage", js).rfind("HTTP/1.1 400", 0) == 0 || http_response("garbage", js).rfind("HTTP/1.1 404", 0) == 0);
+    CHECK(http_response("GET /status HTTP/1.1", js).find("Connection: close") != std::string::npos);
+  }
+
+  // 9) Parsování klíče z hex
+  {
+    uint8_t k[32];
+    std::string good(64, 'a');
+    CHECK(parse_hex_key(good.c_str(), k) && k[0] == 0xAA && k[31] == 0xAA);
+    CHECK(!parse_hex_key("abc", k));
+    CHECK(!parse_hex_key(std::string(64, 'z').c_str(), k));
+    CHECK(!parse_hex_key(nullptr, k));
+  }
 
   printf("server: %s\n", g_fail ? "FAILED" : "all passed");
   return g_fail ? 1 : 0;

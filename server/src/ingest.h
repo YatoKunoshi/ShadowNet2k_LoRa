@@ -61,3 +61,10 @@ class Ingest {
 
 }  // namespace server
 }  // namespace sn
+
+namespace sn {
+namespace server {
+// Převede 64 hex znaků (32 B klíč). Vrací false při špatné délce nebo znaku.
+bool parse_hex_key(const char* hex, uint8_t out[32]);
+}  // namespace server
+}  // namespace sn
